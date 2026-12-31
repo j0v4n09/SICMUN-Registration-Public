@@ -20,7 +20,6 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/action-result";
 import {
   committeeAudienceValues,
-  registrationConferenceValues,
   type CommitteeAudience,
   type Conference,
 } from "@/lib/conferences";
@@ -33,7 +32,6 @@ import { displayInvoiceNumber } from "@/lib/emails/invoice-data";
 import { sendPaymentInvoiceEmail } from "@/lib/emails/send-payment-invoice";
 import { applyAdditionalDelegateSeats } from "@/lib/payments/apply-additional-delegates";
 
-const conferenceSchema = z.enum(registrationConferenceValues);
 const committeeAudienceSchema = z.enum(committeeAudienceValues);
 const committeeLanguageSchema = z.enum(COMMITTEE_LANGUAGES);
 

@@ -1,16 +1,91 @@
-// Fairness check for runAssignmentAlgorithm using made-up delegates only.
-// Save as scripts/fairness-check.ts in SICMUN_Registration, then run: npx tsx scripts/fairness-check.ts
-import { runAssignmentAlgorithm as run } from "../src/lib/assignments/algorithm";
-let s=7; const r=()=>((s=(s*1103515245+12345)%2147483648)/2147483648);
-const got:Record<string,number[]>={early:[0,0],late:[0,0]};
-for(let t=0;t<300;t++){
- const committees=[..."ABCDEF"].map((c)=>({id:c,name:c,capacity:15,chairName:null,countries:[]}));
- const pop=[.35,.25,.15,.1,.1,.05];
- const pick=()=>{let u=r(),i=0;while(u>pop[i]&&i<5){u-=pop[i];i++}return "ABCDEF"[i]};
- const delegates:any[]=[];
- for(let i=0;i<80;i++){const p:string[]=[];while(p.length<3){const c=pick();if(!p.includes(c))p.push(c)}
-  delegates.push({id:"d"+i,firstName:"F",lastName:String.fromCharCode(65+Math.floor(i/80*26))+String(i).padStart(3,"0"),email:"",schoolId:"s"+Math.floor(r()*8),schoolName:null,experienceLevel:["beginner","intermediate","advanced"][Math.floor(r()*3)],preferences:p.map((c,k)=>({committeeId:c,rank:k+1})),assignedCommitteeId:null,assignedCountryId:null,isManualOverride:false})}
- const res=run({conference:"x" as any,committees,delegates,schoolHeldCountryIds:[]});
- for(const x of res){const d=delegates.find(d=>d.id===x.delegateId);const k=d.lastName<"N"?"early":"late";got[k][1]++;if(d.preferences[0].committeeId===x.committeeId)got[k][0]++}
+/**
+ * Fairness check for the committee assignment algorithm, using made-up delegates.
+ *
+ * Runs 300 simulated conferences and compares how often delegates early and late
+ * in the alphabet get their first choice. The two numbers should be close.
+ *
+ * Run: npx tsx scripts/fairness-check.ts
+ */
+import { runAssignmentAlgorithm } from "../src/lib/assignments/algorithm";
+
+type Input = Parameters<typeof runAssignmentAlgorithm>[0];
+
+const TRIALS = 300;
+const DELEGATES_PER_TRIAL = 80;
+const COMMITTEES = [..."ABCDEF"];
+const POPULARITY = [0.35, 0.25, 0.15, 0.1, 0.1, 0.05];
+const LEVELS = ["beginner", "intermediate", "advanced"];
+
+// Seeded generator, so every run gives the same result.
+let seed = 7;
+function random() {
+  seed = (seed * 1103515245 + 12345) % 2147483648;
+  return seed / 2147483648;
 }
-for(const k in got)console.log(k,(got[k][0]/got[k][1]*100).toFixed(1)+"% got first choice");
+
+function pickCommittee() {
+  let u = random();
+  let i = 0;
+  while (u > POPULARITY[i] && i < COMMITTEES.length - 1) {
+    u -= POPULARITY[i];
+    i++;
+  }
+  return COMMITTEES[i];
+}
+
+function makeDelegate(i: number) {
+  const choices: string[] = [];
+  while (choices.length < 3) {
+    const committee = pickCommittee();
+    if (!choices.includes(committee)) choices.push(committee);
+  }
+  const initial = String.fromCharCode(65 + Math.floor((i / DELEGATES_PER_TRIAL) * 26));
+  return {
+    id: `d${i}`,
+    firstName: "F",
+    lastName: initial + String(i).padStart(3, "0"),
+    email: "",
+    schoolId: `s${Math.floor(random() * 8)}`,
+    schoolName: null,
+    experienceLevel: LEVELS[Math.floor(random() * LEVELS.length)],
+    preferences: choices.map((committeeId, k) => ({ committeeId, rank: k + 1 })),
+    assignedCommitteeId: null,
+    assignedCountryId: null,
+    isManualOverride: false,
+  };
+}
+
+const results = {
+  early: { firstChoice: 0, total: 0 },
+  late: { firstChoice: 0, total: 0 },
+};
+
+for (let trial = 0; trial < TRIALS; trial++) {
+  const committees = COMMITTEES.map((c) => ({
+    id: c,
+    name: c,
+    capacity: 15,
+    chairName: null,
+    countries: [],
+  }));
+  const delegates = Array.from({ length: DELEGATES_PER_TRIAL }, (_, i) => makeDelegate(i));
+
+  const assignments = runAssignmentAlgorithm({
+    conference: "x",
+    committees,
+    delegates,
+    schoolHeldCountryIds: [],
+  } as unknown as Input);
+
+  for (const assignment of assignments) {
+    const delegate = delegates.find((d) => d.id === assignment.delegateId);
+    if (!delegate) continue;
+    const group = delegate.lastName < "N" ? results.early : results.late;
+    group.total++;
+    if (delegate.preferences[0].committeeId === assignment.committeeId) group.firstChoice++;
+  }
+}
+
+for (const [name, { firstChoice, total }] of Object.entries(results)) {
+  console.log(name, `${((firstChoice / total) * 100).toFixed(1)}% got first choice`);
+}
