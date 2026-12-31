@@ -1,7 +1,10 @@
 {
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "installCommand": "npm install",
   "framework": "nextjs",
-  "regions": ["iad1"]
+  "redirects": [
+    { "source": "/", "destination": "/demo", "permanent": false },
+    { "source": "/:page(login|signup|verify-email|register|dashboard|invoice)/:rest*", "destination": "/demo", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
 }
