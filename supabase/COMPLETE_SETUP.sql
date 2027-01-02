@@ -1,19 +1,16 @@
--- ============================================================================
--- SICMUN Registration — COMPLETE DATABASE SETUP (Phases 1–3)
--- ============================================================================
--- Fresh project? Paste this ENTIRE file into the Supabase SQL Editor and Run once.
--- Do NOT also run the numbered migration files if you use this file.
+-- SICMUN Registration: COMPLETE DATABASE SETUP (Phases 1-3)
+-- Fresh project? Paste this whole file into the Supabase SQL Editor and Run once.
+-- Do not also run the numbered migration files if you use this file.
 --
 -- Includes:
---   • Enums + all tables
---   • SICMUN Jr. / SICMUN HS (conference column)
---   • Auth profile trigger
---   • Row Level Security policies
---   • Registration settings for both conferences
---   • Seed committees for Jr. and HS
--- ============================================================================
+--   Enums + all tables
+--   SICMUN Jr. / SICMUN HS (conference column)
+--   Auth profile trigger
+--   Row Level Security policies
+--   Registration settings for both conferences
+--   Seed committees for Jr. and HS
 
--- ─── Enums ───────────────────────────────────────────────────────────────────
+-- Enums
 
 CREATE TYPE user_role AS ENUM ('admin', 'sponsor', 'delegate');
 CREATE TYPE registration_type AS ENUM (
@@ -38,7 +35,7 @@ CREATE TYPE experience_level AS ENUM ('beginner', 'intermediate', 'advanced');
 CREATE TYPE invite_token_status AS ENUM ('active', 'used', 'expired', 'revoked');
 CREATE TYPE conference AS ENUM ('junior', 'high_school');
 
--- ─── Profiles ────────────────────────────────────────────────────────────────
+-- Profiles
 
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -79,7 +76,7 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- ─── Schools ─────────────────────────────────────────────────────────────────
+-- Schools
 
 CREATE TABLE schools (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -105,7 +102,7 @@ CREATE UNIQUE INDEX schools_sponsor_conference_unique
   ON schools(sponsor_id, conference)
   WHERE sponsor_id IS NOT NULL;
 
--- ─── Sponsors ────────────────────────────────────────────────────────────────
+-- Sponsors
 
 CREATE TABLE sponsors (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -114,7 +111,7 @@ CREATE TABLE sponsors (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- ─── Delegates ───────────────────────────────────────────────────────────────
+-- Delegates
 
 CREATE TABLE delegates (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -151,7 +148,7 @@ CREATE INDEX delegates_school_id_idx ON delegates(school_id);
 CREATE INDEX delegates_email_idx ON delegates(email);
 CREATE INDEX delegates_conference_idx ON delegates(conference);
 
--- ─── Committees ──────────────────────────────────────────────────────────────
+-- Committees
 
 CREATE TABLE committees (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -170,7 +167,7 @@ CREATE TABLE committees (
 
 CREATE INDEX committees_conference_idx ON committees(conference);
 
--- ─── Committee Preferences ───────────────────────────────────────────────────
+-- Committee Preferences
 
 CREATE TABLE committee_preferences (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -182,7 +179,7 @@ CREATE TABLE committee_preferences (
   UNIQUE (delegate_id, rank)
 );
 
--- ─── Committee Countries ─────────────────────────────────────────────────────
+-- Committee Countries
 
 CREATE TABLE committee_countries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -196,7 +193,7 @@ CREATE TABLE committee_countries (
 CREATE INDEX committee_countries_committee_id_idx
   ON committee_countries (committee_id);
 
--- ─── Committee Assignments ───────────────────────────────────────────────────
+-- Committee Assignments
 
 CREATE TABLE committee_assignments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -213,7 +210,7 @@ CREATE TABLE committee_assignments (
 CREATE UNIQUE INDEX committee_assignments_country_unique
   ON committee_assignments (country_id);
 
--- ─── Payments ────────────────────────────────────────────────────────────────
+-- Payments
 
 CREATE TABLE payments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -234,7 +231,7 @@ CREATE INDEX payments_school_id_idx ON payments(school_id);
 CREATE UNIQUE INDEX payments_stripe_checkout_session_unique
   ON payments(stripe_checkout_session_id);
 
--- ─── Invite Tokens ───────────────────────────────────────────────────────────
+-- Invite Tokens
 
 CREATE TABLE invite_tokens (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -251,7 +248,7 @@ CREATE TABLE invite_tokens (
 
 CREATE INDEX invite_tokens_school_id_idx ON invite_tokens(school_id);
 
--- ─── Registration Settings ───────────────────────────────────────────────────
+-- Registration Settings
 
 CREATE TABLE registration_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -281,7 +278,7 @@ INSERT INTO registration_settings (
   ('high_school', 'SICMUN IX (HS)', FALSE, 12500, 7900),
   ('junior', 'SICMUN IX (MS)', FALSE, 12500, 7900);
 
--- ─── Audit Logs ──────────────────────────────────────────────────────────────
+-- Audit Logs
 
 CREATE TABLE audit_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -297,7 +294,7 @@ CREATE INDEX audit_logs_actor_id_idx ON audit_logs(actor_id);
 CREATE INDEX audit_logs_entity_idx ON audit_logs(entity_type, entity_id);
 CREATE INDEX audit_logs_created_at_idx ON audit_logs(created_at);
 
--- ─── Helpers ─────────────────────────────────────────────────────────────────
+-- Helpers
 
 CREATE OR REPLACE FUNCTION public.get_user_role()
 RETURNS user_role
@@ -332,7 +329,7 @@ CREATE TRIGGER payments_updated_at BEFORE UPDATE ON payments
 CREATE TRIGGER registration_settings_updated_at BEFORE UPDATE ON registration_settings
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
--- ─── Row Level Security ──────────────────────────────────────────────────────
+-- Row Level Security
 
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE schools ENABLE ROW LEVEL SECURITY;
@@ -475,12 +472,12 @@ CREATE POLICY "Admins can view audit logs"
 CREATE POLICY "Admins can insert audit logs"
   ON audit_logs FOR INSERT WITH CHECK (public.get_user_role() = 'admin');
 
--- ─── Seed Committees ─────────────────────────────────────────────────────────
+-- Seed Committees
 
 INSERT INTO committees (
   name, description, topic, conference, difficulty, capacity, is_open, sort_order
 ) VALUES
--- ─── High School (16) ───────────────────────────────────────────────────────
+-- High School (16)
 (
   'UNODC—Addressing the Global Synthetic Opioid Crisis (#3)',
   'The United Nations Office on Drugs and Crime works to combat international drug trafficking and organized crime. This committee will explore the international strategies regarding the growing crisis of illegal synthetics like opioids.',
@@ -578,7 +575,7 @@ INSERT INTO committees (
   'high_school', 'ad_hoc', 20, TRUE, 16
 ),
 
--- ─── Middle School / SICMUN Jr. (11) ──────────────────────────────────────────
+-- Middle School / SICMUN Jr. (11)
 (
   'FAO—Strengthening Global Food Security Against Climate-Induced Crop Failures (#2)',
   'The Food and Agriculture Organization works to improve food security and agricultural development. This committee will explore how nations can protect their agriculture from the effects of droughts, extreme temperatures, and unpredictable weather while ensuring their food supplies remain accessible and abundant.',
@@ -646,7 +643,7 @@ INSERT INTO committees (
   'junior', 'advanced', 28, TRUE, 11
 );
 
--- ─── API role grants (required for PostgREST / middleware role reads) ─────────
+-- API role grants (required for PostgREST / middleware role reads)
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 

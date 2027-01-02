@@ -13,7 +13,7 @@ DELETE FROM committees;
 INSERT INTO committees (
   name, description, topic, conference, difficulty, capacity, is_open, sort_order
 ) VALUES
--- ─── High School (16) ───────────────────────────────────────────────────────
+-- High School (16)
 (
   'UNODC—Addressing the Global Synthetic Opioid Crisis (#3)',
   'The United Nations Office on Drugs and Crime works to combat international drug trafficking and organized crime. This committee will explore the international strategies regarding the growing crisis of illegal synthetics like opioids.',
@@ -111,7 +111,7 @@ INSERT INTO committees (
   'high_school', 'ad_hoc', 20, TRUE, 16
 ),
 
--- ─── Middle School / SICMUN Jr. (11) ──────────────────────────────────────────
+-- Middle School / SICMUN Jr. (11)
 (
   'FAO—Strengthening Global Food Security Against Climate-Induced Crop Failures (#2)',
   'The Food and Agriculture Organization works to improve food security and agricultural development. This committee will explore how nations can protect their agriculture from the effects of droughts, extreme temperatures, and unpredictable weather while ensuring their food supplies remain accessible and abundant.',

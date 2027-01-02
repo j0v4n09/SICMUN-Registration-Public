@@ -5,7 +5,7 @@ import { appUrl } from "@/lib/app-url";
 
 async function signOutAndRedirect(_request: NextRequest) {
   const cookieStore = await cookies();
-  // Always redirect to the configured public origin — behind a reverse proxy
+  // Always redirect to the configured public origin. Behind a reverse proxy
   // request.url can be http://localhost:3000 and would bounce users there.
   const response = NextResponse.redirect(appUrl("/"), {
     status: 303,

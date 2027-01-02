@@ -1,5 +1,5 @@
 -- Promote a signed-up user to admin.
--- Run in Supabase → SQL Editor (or: node scripts/run-sql-file.mjs scripts/promote-admin.sql
+-- Run in Supabase > SQL Editor (or: node scripts/run-sql-file.mjs scripts/promote-admin.sql
 -- after editing the email below).
 --
 -- App auth checks profiles.role (not JWT metadata).

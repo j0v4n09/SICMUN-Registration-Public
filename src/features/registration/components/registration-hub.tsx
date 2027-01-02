@@ -81,7 +81,7 @@ export function RegistrationHub({
   const router = useRouter();
   const { t } = useLanguage();
 
-  // URL search params are the source of truth — avoids stale local state /
+  // URL search params are the source of truth, which avoids stale local state /
   // remount races that left the CTA stuck on "independent".
   const path = initialPath ?? null;
   const conference = initialConference ?? null;

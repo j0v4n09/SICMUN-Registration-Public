@@ -11,7 +11,7 @@ function asUserRole(role: string | null | undefined): UserRole | null {
 
 /**
  * Trusted role lookup via DATABASE_URL (bypasses Supabase API grants/RLS).
- * Use from Server Components / Server Actions / Node runtimes — not Edge middleware.
+ * Use from Server Components / Server Actions / Node runtimes, not Edge middleware.
  */
 export async function getProfileRoleFromDatabase(
   userId: string,

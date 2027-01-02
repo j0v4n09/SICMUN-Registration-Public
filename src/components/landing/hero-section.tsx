@@ -1,4 +1,4 @@
-/** Legacy marketing sections — portal home uses PortalIntro + RegistrationHub. */
+/** Legacy marketing sections, portal home uses PortalIntro + RegistrationHub. */
 
 export function ConferencesSection() {
   return null;

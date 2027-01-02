@@ -117,7 +117,7 @@ export const emergencyInfoSchema = z.object({
 export const experiencePreferencesSchema = z.object({
   experienceLevel: experienceLevelSchema,
   openToOnlineCommittees: z.boolean().default(false),
-  /** Optional — spots are not guaranteed even if ranked. */
+  /** Optional, spots are not guaranteed even if ranked. */
   committeePreferences: z
     .array(
       z.object({
@@ -268,7 +268,7 @@ export const independentRegistrationSchema = personalInfoSchema
     }
   });
 
-/** Delegation student registration — school/conference come from the invite. */
+/** Delegation student registration, school/conference come from the invite. */
 export const delegationRegistrationSchema = personalInfoSchema
   .omit({ schoolName: true })
   .merge(emergencyInfoSchema)
@@ -322,7 +322,7 @@ export const createSchoolSchema = z
     paymentMethod: z.enum(["card", "check"]).default("card"),
     preferredLanguage: preferredLanguageSchema,
     maxDelegates: z.coerce.number().int().min(1).max(200),
-    /** Paid sponsor attendees — min 1 unless covered by another delegation. */
+    /** Paid sponsor attendees, min 1 unless covered by another delegation. */
     sponsorsAttending: z.coerce.number().int().min(0).max(50).default(1),
     sponsorsCoveredByOtherDelegation: z.boolean().default(false),
     sponsorNames: z.array(sponsorNameSchema).max(50).default([]),

@@ -26,7 +26,7 @@ export function parseDietaryValue(stored: string | null | undefined): {
   if (value.startsWith("Other:")) {
     return { selection: DIETARY_OTHER, otherText: value.slice(6).trim() };
   }
-  // Legacy free-text → treat as Other
+  // Old free-text answers count as Other
   return { selection: DIETARY_OTHER, otherText: value };
 }
 

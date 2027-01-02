@@ -60,8 +60,8 @@ function emailForAction(action: string, verifyUrl: string) {
 }
 
 /**
- * Supabase Auth "Send Email" hook → Resend.
- * Configure in Supabase: Authentication → Hooks → Send Email
+ * Supabase Auth "Send Email" hook, sent through Resend.
+ * Configure in Supabase: Authentication > Hooks > Send Email
  * with this URL and hook secret in SEND_EMAIL_HOOK_SECRET.
  */
 export async function POST(request: Request) {

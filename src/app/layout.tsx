@@ -10,10 +10,10 @@ import { LanguageProvider } from "@/components/providers/language-provider";
 import "./globals.css";
 
 /**
- * Brand type mapping (licensed originals → web-safe stand-ins):
- * - Bright Retro  → Abril Fatface (bold vintage display)
- * - Boston Angel  → Cormorant Garamond (elegant high-contrast serif)
- * - Times New Roman → Tinos (Times-metric body serif)
+ * Free fonts standing in for the licensed brand fonts:
+ * - Bright Retro: Abril Fatface
+ * - Boston Angel: Cormorant Garamond
+ * - Times New Roman: Tinos
  *
  * Drop licensed .woff2 files into /public/fonts later and wire via next/font/local
  * to swap in the exact brand faces without changing class names.
